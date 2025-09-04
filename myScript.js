@@ -1,0 +1,117 @@
+const gameBoard = (function() {
+
+    let row1 = [' ','|',' ','|',' '];
+    let row2 = [' ','|',' ','|',' '];
+    let row3 = [' ','|',' ','|',' '];
+
+    let horizontalRows = () => {
+        return [row1.filter(item => item !== '|'), row2.filter(item => item !== '|'), row3.filter(item => item !== '|')];
+    };
+
+    let verticalRows = () => {
+        let startingRows = horizontalRows();
+        let endingRows = [];
+        for (i = 0; i < 3; i++) {
+            let currentArray = [];
+            startingRows.forEach((element) => {
+                element.forEach((element, index) => {
+                    if (index === i) {
+                        currentArray.push(element)
+                    };
+                });
+            })
+            endingRows.push(currentArray);
+        }
+        return endingRows;
+    };
+
+    let diaganolRows = () => {
+        return [[row1[0], row2[2], row3[4]], [row1[4], row2[2], row3[0]]]
+    };
+
+
+
+    const updateBoard = (input, playerComponent) => {
+
+        const boardSpaceKey = {
+            1: () => {row1[0] = playerComponent},
+            2: () => {row1[2] = playerComponent},
+            3: () => {row1[4] = playerComponent},
+            4: () => {row2[0] = playerComponent},
+            5: () => {row2[2] = playerComponent},
+            6: () => {row2[4] = playerComponent},
+            7: () => {row3[0] = playerComponent},
+            8: () => {row3[2] = playerComponent},
+            9: () => {row3[4] = playerComponent}
+        };
+        
+        boardSpaceKey[input]();
+    };
+
+    const displayGameBoard = () => {
+        let boardDisplay =
+        `${row1.join('')}\n${row2.join('')}\n${row3.join('')}`;
+        
+        return boardDisplay;
+    };
+
+    return {horizontalRows, verticalRows, diaganolRows, updateBoard, displayGameBoard};
+})();
+
+
+
+
+const gameFlow = (function() {
+
+    const gameOver = () => {
+        const horizontal = gameBoard.horizontalRows();
+        const vertical =  gameBoard.verticalRows();
+        const diaganol = gameBoard.diaganolRows();
+
+        const allRowCombinations = horizontal.concat(vertical, diaganol);
+
+        let winner = false
+        allRowCombinations.forEach((element) => {
+            if (element[0] === 'X' && element[1] === 'X' && element[2] === 'X') {
+                winner = 'X';
+            } else if (element[0] === 'O' && element[1] === 'O' && element[2] === 'O') {
+                winner = 'O';
+            }
+        });
+        return winner;
+    };
+
+
+    const playGame = () => {
+        player1 = createPlayer('Cole', 'X');
+        player2 = createPlayer('Alex', 'O');
+
+        let currentPlayer = player2;
+        let gameEnd = gameOver();
+        while (gameEnd === false) {
+            if (currentPlayer === player2) {
+                currentPlayer = player1
+            } else if (currentPlayer === player1) {
+                currentPlayer = player2
+            };
+            let input = prompt("Pick your spot");
+            gameBoard.updateBoard(input, currentPlayer.playerComponent);
+            console.log(gameBoard.displayGameBoard());
+            gameEnd = gameOver();
+            console.log(gameEnd);
+        };
+    };
+
+    return { gameOver, playGame };
+})();
+
+
+
+
+
+function createPlayer (name, component) {
+    const playerName = name;
+    const playerComponent = component;
+
+    return { playerName, playerComponent };
+};
