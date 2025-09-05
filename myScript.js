@@ -29,6 +29,14 @@ const gameBoard = (function() {
         return [[row1[0], row2[2], row3[4]], [row1[4], row2[2], row3[0]]]
     };
 
+    let allRowCombinations = () =>  {
+        horizontal = horizontalRows();
+        vertical = verticalRows();
+        diaganol = diaganolRows();
+        allRows = horizontal.concat(vertical, diaganol);
+        return allRows
+    } 
+
 
 
     const updateBoard = (input, playerComponent) => {
@@ -56,18 +64,17 @@ const gameBoard = (function() {
         return boardDisplay;
     };
 
-    return {horizontalRows, verticalRows, diaganolRows, updateBoard, displayGameBoard};
+    return {horizontalRows, verticalRows, diaganolRows, allRowCombinations, updateBoard, displayGameBoard};
 })();
 
 
 const gameFlow = (function() {
 
-    const gameOver = () => {
-        const horizontal = gameBoard.horizontalRows();
-        const vertical =  gameBoard.verticalRows();
-        const diaganol = gameBoard.diaganolRows();
+    
 
-        const allRowCombinations = horizontal.concat(vertical, diaganol);
+    const gameOver = () => {
+        const allRowCombinations = gameBoard.allRowCombinations();
+        const flattenCombinations = allRowCombinations.flat();
 
         let winner = false
         allRowCombinations.forEach((element) => {
@@ -75,8 +82,11 @@ const gameFlow = (function() {
                 winner = 'X';
             } else if (element[0] === 'O' && element[1] === 'O' && element[2] === 'O') {
                 winner = 'O';
-            }
+            } 
         });
+        if (flattenCombinations.every(value => value !== ' ') && winner === false) {
+            winner = 'cat';
+        }
         return winner;
 
     };
@@ -86,6 +96,8 @@ const gameFlow = (function() {
             return `Congratulations, ${player1.playerName} wins!`
         } else if (winner === 'O') {
             return `Congratulations, ${player2.playerName} wins!`
+        } else if (winner === 'cat') {
+            return 'Sorry, it was a tie game this time.'
         };
     };
 
@@ -93,7 +105,7 @@ const gameFlow = (function() {
         gameBoard.updateBoard(input, component);
         let gameEnd = gameOver();
         if (gameEnd !== false) {
-            currentPlayer = congratulateWinner(component);
+            currentPlayer = congratulateWinner(gameEnd);
         } else {
             if (currentPlayer === player1) {
                 currentPlayer = player2;
@@ -109,26 +121,29 @@ const gameFlow = (function() {
         const pageContainer = document.querySelector('#page-container')
         const startGameButton = document.querySelector('#start-game');
         startGameButton.remove();
+
         const restartGameButton = document.createElement('button');
         restartGameButton.id = 'restart-game';
         restartGameButton.textContent = "Restart Game";
         pageContainer.appendChild(restartGameButton);
+
         const player1Name = prompt("Player 1, please input your name. You will be X's.")
         const player2Name = prompt("Player 2, please input your name. You will be O's.")
         player1 = createPlayer(player1Name, 'X');
         player2 = createPlayer(player2Name, 'O');
 
         let currentPlayer = player1;
-        let gameEnd = false;
         let currentMessage = document.createElement('p');
         currentMessage.id = 'message';
         currentMessage.textContent = `${currentPlayer.playerName}, it is your turn.  Click where you want to place an ${currentPlayer.playerComponent}.`
         pageContainer.appendChild(currentMessage);
+
         let spaces = document.querySelectorAll('.board-space');
         spaces.forEach(space => {
             space.addEventListener('click', function clickButton() {
                 currentPlayer = gameTurn(space.dataset.value, currentPlayer.playerComponent, currentPlayer);
                 space.removeEventListener('click', clickButton);
+                
                 if (currentPlayer !== player1 && currentPlayer !== player2) {
                     currentMessage.textContent = currentPlayer
                     spaces.forEach(space => {
@@ -139,12 +154,9 @@ const gameFlow = (function() {
                 }
             });
         });
-            console.log(gameBoard.displayGameBoard());
-            gameEnd = gameOver();
-            console.log(gameEnd);
     };
 
-    return { gameOver, playGame, congratulateWinner };
+    return { playGame };
 })();
 
 
