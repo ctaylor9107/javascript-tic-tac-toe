@@ -46,6 +46,7 @@ const gameBoard = (function() {
         };
         
         boardSpaceKey[input]();
+        contentDisplay.updateBrowserDisplay();
     };
 
     const displayGameBoard = () => {
@@ -57,8 +58,6 @@ const gameBoard = (function() {
 
     return {horizontalRows, verticalRows, diaganolRows, updateBoard, displayGameBoard};
 })();
-
-
 
 
 const gameFlow = (function() {
@@ -115,3 +114,40 @@ function createPlayer (name, component) {
 
     return { playerName, playerComponent };
 };
+
+
+const contentDisplay = (function () {
+
+    const updateBrowserDisplay = () => {
+        horizontalRows = gameBoard.horizontalRows();
+        let topLeft = document.querySelector('#top-left');
+        topLeft.textContent = horizontalRows[0][0];
+        let topMiddle = document.querySelector('#top-middle');
+        topMiddle.textContent = horizontalRows[0][1];
+        let topRight = document.querySelector('#top-right');
+        topRight.textContent = horizontalRows[0][2];
+        let middleLeft = document.querySelector('#middle-left');
+        middleLeft.textContent = horizontalRows[1][0];
+        let middleCenter = document.querySelector('#middle-center');
+        middleCenter.textContent = horizontalRows[1][1];
+        let middleRight = document.querySelector('#middle-right');
+        middleRight.textContent = horizontalRows[1][2];
+        let bottomLeft = document.querySelector('#bottom-left');
+        bottomLeft.textContent = horizontalRows[2][0];
+        let bottomMiddle = document.querySelector('#bottom-middle');
+        bottomMiddle.textContent = horizontalRows[2][1];
+        let bottomRight = document.querySelector('#bottom-right');
+        bottomRight.textContent = horizontalRows[2][2];
+    };
+
+    const startGame = (function () {
+        startGameButton = document.querySelector('#start-game');
+        startGameButton.addEventListener('click', () => {
+            gameFlow.playGame();
+        });
+    });
+
+    return { updateBrowserDisplay, startGame };
+})();
+
+contentDisplay.startGame();

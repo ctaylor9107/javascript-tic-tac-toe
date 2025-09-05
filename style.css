@@ -70,3 +70,19 @@ h1 {
     border-right: solid black 3px;
     border-left: solid black 3px;
 }
+
+
+#start-game {
+    margin-top: 200px;
+    font-size: 50px;
+    color: black;
+    padding: 15px;
+    background-color: white;
+    border-radius: 15px;
+}
+
+button:hover {
+    cursor: pointer;
+    border-color: blue;
+    box-shadow: 3px 3px 3px;
+}
