@@ -78,6 +78,31 @@ const gameFlow = (function() {
             }
         });
         return winner;
+
+    };
+
+    const congratulateWinner = (winner) => {
+        if (winner === 'X') {
+            console.log(`Congratulations, ${player1.playerName} wins!`)
+        } else if (winner === 'O') {
+            console.log(`Congratulations, ${player2.playerName} wins!`)
+        };
+    };
+
+    const gameTurn = (input, component, currentPlayer) => {
+        gameBoard.updateBoard(input, component);
+        gameEnd = gameOver();
+        if (gameEnd !== false) {
+            congratulateWinner(component);
+            currentPlayer = false;
+        } else {
+            if (currentPlayer === player1) {
+                currentPlayer = player2;
+            } else if (currentPlayer === player2) {
+                currentPlayer = player1;
+            };
+        };
+        return currentPlayer;
     };
 
 
@@ -85,23 +110,26 @@ const gameFlow = (function() {
         player1 = createPlayer('Cole', 'X');
         player2 = createPlayer('Alex', 'O');
 
-        let currentPlayer = player2;
-        let gameEnd = gameOver();
-        while (gameEnd === false) {
-            if (currentPlayer === player2) {
-                currentPlayer = player1
-            } else if (currentPlayer === player1) {
-                currentPlayer = player2
-            };
-            let input = prompt("Pick your spot");
-            gameBoard.updateBoard(input, currentPlayer.playerComponent);
+        let currentPlayer = player1;
+        let gameEnd = false;
+        let spaces = document.querySelectorAll('.board-space');
+        spaces.forEach(space => {
+            space.addEventListener('click', function clickButton() {
+                currentPlayer = gameTurn(space.dataset.value, currentPlayer.playerComponent, currentPlayer);
+                space.removeEventListener('click', clickButton);
+                if (currentPlayer === false) {
+                    spaces.forEach(space => {
+                        space.removeEventListener('click', clickButton);
+                    });
+                };
+            });
+        });
             console.log(gameBoard.displayGameBoard());
             gameEnd = gameOver();
             console.log(gameEnd);
-        };
     };
 
-    return { gameOver, playGame };
+    return { gameOver, playGame, congratulateWinner };
 })();
 
 
@@ -114,6 +142,9 @@ function createPlayer (name, component) {
 
     return { playerName, playerComponent };
 };
+
+
+
 
 
 const contentDisplay = (function () {
@@ -149,5 +180,7 @@ const contentDisplay = (function () {
 
     return { updateBrowserDisplay, startGame };
 })();
+
+
 
 contentDisplay.startGame();
