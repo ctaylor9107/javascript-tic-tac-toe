@@ -71,8 +71,13 @@ h1 {
     border-left: solid black 3px;
 }
 
+#message {
+    margin-top: 60px;
+    font-size: 50px;
+}
 
-#start-game {
+
+#start-game, #restart-game {
     margin-top: 200px;
     font-size: 50px;
     color: black;

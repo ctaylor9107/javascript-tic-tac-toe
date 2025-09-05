@@ -83,18 +83,17 @@ const gameFlow = (function() {
 
     const congratulateWinner = (winner) => {
         if (winner === 'X') {
-            console.log(`Congratulations, ${player1.playerName} wins!`)
+            return `Congratulations, ${player1.playerName} wins!`
         } else if (winner === 'O') {
-            console.log(`Congratulations, ${player2.playerName} wins!`)
+            return `Congratulations, ${player2.playerName} wins!`
         };
     };
 
     const gameTurn = (input, component, currentPlayer) => {
         gameBoard.updateBoard(input, component);
-        gameEnd = gameOver();
+        let gameEnd = gameOver();
         if (gameEnd !== false) {
-            congratulateWinner(component);
-            currentPlayer = false;
+            currentPlayer = congratulateWinner(component);
         } else {
             if (currentPlayer === player1) {
                 currentPlayer = player2;
@@ -107,21 +106,37 @@ const gameFlow = (function() {
 
 
     const playGame = () => {
-        player1 = createPlayer('Cole', 'X');
-        player2 = createPlayer('Alex', 'O');
+        const pageContainer = document.querySelector('#page-container')
+        const startGameButton = document.querySelector('#start-game');
+        startGameButton.remove();
+        const restartGameButton = document.createElement('button');
+        restartGameButton.id = 'restart-game';
+        restartGameButton.textContent = "Restart Game";
+        pageContainer.appendChild(restartGameButton);
+        const player1Name = prompt("Player 1, please input your name. You will be X's.")
+        const player2Name = prompt("Player 2, please input your name. You will be O's.")
+        player1 = createPlayer(player1Name, 'X');
+        player2 = createPlayer(player2Name, 'O');
 
         let currentPlayer = player1;
         let gameEnd = false;
+        let currentMessage = document.createElement('p');
+        currentMessage.id = 'message';
+        currentMessage.textContent = `${currentPlayer.playerName}, it is your turn.  Click where you want to place an ${currentPlayer.playerComponent}.`
+        pageContainer.appendChild(currentMessage);
         let spaces = document.querySelectorAll('.board-space');
         spaces.forEach(space => {
             space.addEventListener('click', function clickButton() {
                 currentPlayer = gameTurn(space.dataset.value, currentPlayer.playerComponent, currentPlayer);
                 space.removeEventListener('click', clickButton);
-                if (currentPlayer === false) {
+                if (currentPlayer !== player1 && currentPlayer !== player2) {
+                    currentMessage.textContent = currentPlayer
                     spaces.forEach(space => {
                         space.removeEventListener('click', clickButton);
                     });
-                };
+                } else if (currentPlayer === player1 || currentPlayer === player2) {
+                    currentMessage.textContent = `${currentPlayer.playerName}, it is your turn.  Click where you want to place an ${currentPlayer.playerComponent}.`
+                }
             });
         });
             console.log(gameBoard.displayGameBoard());
@@ -133,18 +148,12 @@ const gameFlow = (function() {
 })();
 
 
-
-
-
 function createPlayer (name, component) {
     const playerName = name;
     const playerComponent = component;
 
     return { playerName, playerComponent };
 };
-
-
-
 
 
 const contentDisplay = (function () {
