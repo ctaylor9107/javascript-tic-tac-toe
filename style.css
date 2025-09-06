@@ -91,3 +91,7 @@ button:hover {
     border-color: blue;
     box-shadow: 3px 3px 3px;
 }
+
+.hide {
+    display: none;
+}

@@ -4,11 +4,17 @@ const gameBoard = (function() {
     let row2 = [' ','|',' ','|',' '];
     let row3 = [' ','|',' ','|',' '];
 
-    let horizontalRows = () => {
+    const resetRows = () => {
+        row1 = [' ','|',' ','|',' '];
+        row2 = [' ','|',' ','|',' '];
+        row3 = [' ','|',' ','|',' '];
+    };
+
+    const horizontalRows = () => {
         return [row1.filter(item => item !== '|'), row2.filter(item => item !== '|'), row3.filter(item => item !== '|')];
     };
 
-    let verticalRows = () => {
+    const verticalRows = () => {
         let startingRows = horizontalRows();
         let endingRows = [];
         for (i = 0; i < 3; i++) {
@@ -25,11 +31,11 @@ const gameBoard = (function() {
         return endingRows;
     };
 
-    let diaganolRows = () => {
+    const diaganolRows = () => {
         return [[row1[0], row2[2], row3[4]], [row1[4], row2[2], row3[0]]]
     };
 
-    let allRowCombinations = () =>  {
+    const allRowCombinations = () =>  {
         horizontal = horizontalRows();
         vertical = verticalRows();
         diaganol = diaganolRows();
@@ -64,13 +70,11 @@ const gameBoard = (function() {
         return boardDisplay;
     };
 
-    return {horizontalRows, verticalRows, diaganolRows, allRowCombinations, updateBoard, displayGameBoard};
+    return {horizontalRows, verticalRows, diaganolRows, allRowCombinations, resetRows, updateBoard, displayGameBoard};
 })();
 
 
 const gameFlow = (function() {
-
-    
 
     const gameOver = () => {
         const allRowCombinations = gameBoard.allRowCombinations();
@@ -107,6 +111,7 @@ const gameFlow = (function() {
         if (gameEnd !== false) {
             currentPlayer = congratulateWinner(gameEnd);
         } else {
+            console.log(gameBoard.displayGameBoard());
             if (currentPlayer === player1) {
                 currentPlayer = player2;
             } else if (currentPlayer === player2) {
@@ -116,25 +121,41 @@ const gameFlow = (function() {
         return currentPlayer;
     };
 
+    const resetGame = () => {
+        gameBoard.resetRows();
+        contentDisplay.updateBrowserDisplay();
+        const spaces = document.querySelectorAll('.board-space');
+            spaces.forEach(space => {
+                const newDiv = space.cloneNode(true);
+                space.parentNode.replaceChild(newDiv, space);
+            });
+        const message = document.querySelector('#message');
+        message.remove();
+        const restartButton = document.querySelector('#restart-game');
+        restartButton.remove();
+        playGame();
+    };
 
     const playGame = () => {
         const pageContainer = document.querySelector('#page-container')
         const startGameButton = document.querySelector('#start-game');
-        startGameButton.remove();
+        startGameButton.classList.add('hide')
 
         const restartGameButton = document.createElement('button');
         restartGameButton.id = 'restart-game';
         restartGameButton.textContent = "Restart Game";
+        restartGameButton.addEventListener('click', resetGame);
         pageContainer.appendChild(restartGameButton);
 
-        const player1Name = prompt("Player 1, please input your name. You will be X's.")
-        const player2Name = prompt("Player 2, please input your name. You will be O's.")
+        let player1Name = prompt("Player 1, please input your name. You will be X's.")
+        let player2Name = prompt("Player 2, please input your name. You will be O's.")
         player1 = createPlayer(player1Name, 'X');
         player2 = createPlayer(player2Name, 'O');
 
         let currentPlayer = player1;
         let currentMessage = document.createElement('p');
         currentMessage.id = 'message';
+        currentMessage.textContent = "";
         currentMessage.textContent = `${currentPlayer.playerName}, it is your turn.  Click where you want to place an ${currentPlayer.playerComponent}.`
         pageContainer.appendChild(currentMessage);
 
@@ -150,6 +171,7 @@ const gameFlow = (function() {
                         space.removeEventListener('click', clickButton);
                     });
                 } else if (currentPlayer === player1 || currentPlayer === player2) {
+                    console.log(currentPlayer)
                     currentMessage.textContent = `${currentPlayer.playerName}, it is your turn.  Click where you want to place an ${currentPlayer.playerComponent}.`
                 }
             });
